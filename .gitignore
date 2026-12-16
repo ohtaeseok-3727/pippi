@@ -1,0 +1,10 @@
+/.idea/
+/.vs/
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/*.sln
+/*.slnx
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
