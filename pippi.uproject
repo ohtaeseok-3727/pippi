@@ -12,6 +12,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "HairStrands",
+			"Enabled": true
+		},
+		{
 			"Name": "MetaHumanCharacter",
 			"Enabled": true,
 			"TargetAllowList": [ "Editor" ]

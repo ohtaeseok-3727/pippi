@@ -27,6 +27,10 @@ ANpcCharacter* ANpcCloneStation::TryClone(UNpcCloneDefinition& Definition)
 		Npc->JobId = Definition.JobId;
 		Npc->AddCloneTraits(Definition.TraitComponentClasses);
 		Npc->FinishSpawning(SpawnTransform);
+		if (IsValid(Npc))
+		{
+			Npc->ApplyCloneAppearance(Definition);
+		}
 	}
 	return IsValid(Npc) ? Npc : nullptr;
 }

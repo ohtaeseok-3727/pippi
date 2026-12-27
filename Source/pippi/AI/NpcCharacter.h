@@ -6,6 +6,8 @@
 
 class ATargetPoint;
 class UBehaviorTree;
+class UChildActorComponent;
+class UNpcCloneDefinition;
 class UNpcTraitComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FNpcRestDestinationReached, bool, bIsRoomRest);
@@ -21,6 +23,7 @@ public:
 	const ATargetPoint* GetRoomRestDestination() const;
 	void RecordRestArrival();
 	void AddCloneTraits(const TArray<TSubclassOf<UNpcTraitComponent>>& TraitClasses);
+	void ApplyCloneAppearance(const UNpcCloneDefinition& Definition);
 
 	/** Fired after a successful move to a roaming point or the assigned room. */
 	UPROPERTY(BlueprintAssignable, Category = "NPC|Rest")
@@ -42,5 +45,8 @@ public:
 	int32 RoamMovesBeforeRoomRest = 2;
 
 private:
+	UPROPERTY(VisibleAnywhere, Category = "NPC|Clone")
+	TObjectPtr<UChildActorComponent> CloneAppearance;
+
 	int32 CompletedRoamMoves = 0;
 };
