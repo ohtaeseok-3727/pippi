@@ -1,0 +1,71 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/GameModeBase.h"
+#include "KTPlayerCharacter.generated.h"
+
+class UInputMappingContext;
+class UInputAction;
+struct FInputActionValue;
+
+UCLASS()
+class PIPPI_API AKTPlayerCharacter : public ACharacter
+{
+    GENERATED_BODY()
+
+public:
+    AKTPlayerCharacter();
+    virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
+    virtual void PawnClientRestart() override;
+    virtual void UnPossessed() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+    UPROPERTY(VisibleAnywhere, Category="Camera")
+    TObjectPtr<class USpringArmComponent> Boom;
+
+    UPROPERTY(VisibleAnywhere, Category="Camera")
+    TObjectPtr<class UCameraComponent> Camera;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputMappingContext> Context;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> MoveAction;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> LookAction;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> SprintAction;
+
+    UPROPERTY(EditDefaultsOnly, Category="Movement", meta=(ClampMin="0"))
+    float WalkSpeed = 240.f;
+
+    UPROPERTY(EditDefaultsOnly, Category="Movement", meta=(ClampMin="0"))
+    float SprintSpeed = 520.f;
+
+    UPROPERTY(EditDefaultsOnly, Category="Camera", meta=(ClampMin="0"))
+    float LookSensitivity = 1.f;
+
+    void Move(const FInputActionValue& Value);
+    void Look(const FInputActionValue& Value);
+    void Sprint(const FInputActionValue& Value);
+    void RemoveContext();
+};
+
+// Only the MetaHuman test level uses the placed character as its visual.
+UCLASS()
+class PIPPI_API AKTMovementTestMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    AKTMovementTestMode();
+    virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
+    virtual void RestartPlayer(AController* NewPlayer) override;
+
+private:
+    UPROPERTY(Transient)
+    TObjectPtr<AActor> Appearance;
+};

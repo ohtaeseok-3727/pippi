@@ -2,10 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "AIController.h"
-#include "NpcAIController.generated.h"
+#include "KTNpcAIController.generated.h"
 
 UCLASS()
-class PIPPI_API ANpcAIController : public AAIController
+class PIPPI_API AKTNpcAIController : public AAIController
 {
 	GENERATED_BODY()
 

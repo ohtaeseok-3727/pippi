@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
-#include "NpcTraitComponents.generated.h"
+#include "KTNpcTraitComponents.generated.h"
 
 UCLASS(Abstract, Blueprintable, ClassGroup = (NPC))
-class PIPPI_API UNpcTraitComponent : public UActorComponent
+class PIPPI_API UKTNpcTraitComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
@@ -20,55 +20,55 @@ protected:
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcComposureTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcComposureTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcComposureTraitComponent();
+	UKTNpcComposureTraitComponent();
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcDexterityTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcDexterityTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcDexterityTraitComponent();
+	UKTNpcDexterityTraitComponent();
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcIntelligenceTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcIntelligenceTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcIntelligenceTraitComponent();
+	UKTNpcIntelligenceTraitComponent();
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcSpatialAwarenessTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcSpatialAwarenessTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcSpatialAwarenessTraitComponent();
+	UKTNpcSpatialAwarenessTraitComponent();
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcCreativityTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcCreativityTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcCreativityTraitComponent();
+	UKTNpcCreativityTraitComponent();
 };
 
 UCLASS(ClassGroup = (NPC), meta = (BlueprintSpawnableComponent))
-class PIPPI_API UNpcIntuitionTraitComponent : public UNpcTraitComponent
+class PIPPI_API UKTNpcIntuitionTraitComponent : public UKTNpcTraitComponent
 {
 	GENERATED_BODY()
 
 public:
-	UNpcIntuitionTraitComponent();
+	UKTNpcIntuitionTraitComponent();
 };

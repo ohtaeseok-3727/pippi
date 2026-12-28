@@ -2,18 +2,18 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "NpcCloneDefinition.generated.h"
+#include "KTNpcCloneDefinition.generated.h"
 
-class ANpcCharacter;
+class AKTNpcCharacter;
 class UAnimInstance;
 class UAnimMontage;
 class UGroomAsset;
 class UGroomBindingAsset;
-class UNpcTraitComponent;
+class UKTNpcTraitComponent;
 class USkeletalMesh;
 
 UCLASS()
-class PIPPI_API UNpcCloneDefinition : public UDataAsset
+class PIPPI_API UKTNpcCloneDefinition : public UDataAsset
 {
 	GENERATED_BODY()
 
@@ -25,7 +25,7 @@ public:
 	FText DisplayName;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Clone")
-	TSubclassOf<ANpcCharacter> CharacterClass;
+	TSubclassOf<AKTNpcCharacter> CharacterClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Clone|Appearance")
 	TObjectPtr<USkeletalMesh> SkeletalMesh;
@@ -55,5 +55,5 @@ public:
 	TObjectPtr<UAnimMontage> WorkMontage;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Clone|Traits", meta = (AllowAbstract = "false"))
-	TArray<TSubclassOf<UNpcTraitComponent>> TraitComponentClasses;
+	TArray<TSubclassOf<UKTNpcTraitComponent>> TraitComponentClasses;
 };

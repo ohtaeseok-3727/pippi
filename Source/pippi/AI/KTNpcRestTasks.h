@@ -2,27 +2,27 @@
 
 #include "CoreMinimal.h"
 #include "BehaviorTree/Tasks/BTTask_BlackboardBase.h"
-#include "NpcRestTasks.generated.h"
+#include "KTNpcRestTasks.generated.h"
 
 UCLASS()
-class PIPPI_API UBTTask_SelectNpcRestDestination : public UBTTask_BlackboardBase
+class PIPPI_API UKTBTTask_SelectNpcRestDestination : public UBTTask_BlackboardBase
 {
 	GENERATED_BODY()
 
 public:
-	UBTTask_SelectNpcRestDestination(const FObjectInitializer& ObjectInitializer);
+	UKTBTTask_SelectNpcRestDestination(const FObjectInitializer& ObjectInitializer);
 
 protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 };
 
 UCLASS()
-class PIPPI_API UBTTask_RecordNpcRestArrival : public UBTTaskNode
+class PIPPI_API UKTBTTask_RecordNpcRestArrival : public UBTTaskNode
 {
 	GENERATED_BODY()
 
 public:
-	UBTTask_RecordNpcRestArrival();
+	UKTBTTask_RecordNpcRestArrival();
 
 protected:
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;

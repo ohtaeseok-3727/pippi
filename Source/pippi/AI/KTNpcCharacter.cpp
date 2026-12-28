@@ -1,4 +1,4 @@
-#include "NpcCharacter.h"
+#include "KTNpcCharacter.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Components/ChildActorComponent.h"
@@ -7,13 +7,13 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
-#include "NpcAIController.h"
-#include "NpcCloneDefinition.h"
-#include "NpcTraitComponents.h"
+#include "KTNpcAIController.h"
+#include "KTNpcCloneDefinition.h"
+#include "KTNpcTraitComponents.h"
 
-ANpcCharacter::ANpcCharacter()
+AKTNpcCharacter::AKTNpcCharacter()
 {
-	AIControllerClass = ANpcAIController::StaticClass();
+	AIControllerClass = AKTNpcAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 	bUseControllerRotationYaw = false;
 
@@ -25,22 +25,22 @@ ANpcCharacter::ANpcCharacter()
 	CloneAppearance->SetupAttachment(GetCapsuleComponent());
 }
 
-void ANpcCharacter::AddCloneTraits(const TArray<TSubclassOf<UNpcTraitComponent>>& TraitClasses)
+void AKTNpcCharacter::AddCloneTraits(const TArray<TSubclassOf<UKTNpcTraitComponent>>& TraitClasses)
 {
-	for (const TSubclassOf<UNpcTraitComponent>& TraitClass : TraitClasses)
+	for (const TSubclassOf<UKTNpcTraitComponent>& TraitClass : TraitClasses)
 	{
 		if (!TraitClass || TraitClass->HasAnyClassFlags(CLASS_Abstract) || FindComponentByClass(TraitClass))
 		{
 			continue;
 		}
 
-		UNpcTraitComponent* Trait = NewObject<UNpcTraitComponent>(this, TraitClass);
+		UKTNpcTraitComponent* Trait = NewObject<UKTNpcTraitComponent>(this, TraitClass);
 		AddInstanceComponent(Trait);
 		Trait->RegisterComponent();
 	}
 }
 
-void ANpcCharacter::ApplyCloneAppearance(const UNpcCloneDefinition& Definition)
+void AKTNpcCharacter::ApplyCloneAppearance(const UKTNpcCloneDefinition& Definition)
 {
 	if (!Definition.AppearanceActorClass || Definition.AppearanceActorClass->IsChildOf<APawn>())
 	{
@@ -90,7 +90,7 @@ void ANpcCharacter::ApplyCloneAppearance(const UNpcCloneDefinition& Definition)
 	Hair->SetGroomAsset(Groom, Binding);
 }
 
-const ATargetPoint* ANpcCharacter::GetRoomRestDestination() const
+const ATargetPoint* AKTNpcCharacter::GetRoomRestDestination() const
 {
 	if (CompletedRoamMoves >= RoamMovesBeforeRoomRest && IsValid(AssignedRestPoint))
 	{
@@ -99,7 +99,7 @@ const ATargetPoint* ANpcCharacter::GetRoomRestDestination() const
 	return nullptr;
 }
 
-void ANpcCharacter::RecordRestArrival()
+void AKTNpcCharacter::RecordRestArrival()
 {
 	// The cycle advances only after Move To succeeds.
 	const bool bIsRoomRest = GetRoomRestDestination() != nullptr;

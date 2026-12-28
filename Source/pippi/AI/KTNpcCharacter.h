@@ -2,28 +2,28 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "NpcCharacter.generated.h"
+#include "KTNpcCharacter.generated.h"
 
 class ATargetPoint;
 class UBehaviorTree;
 class UChildActorComponent;
-class UNpcCloneDefinition;
-class UNpcTraitComponent;
+class UKTNpcCloneDefinition;
+class UKTNpcTraitComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FNpcRestDestinationReached, bool, bIsRoomRest);
 
 UCLASS(Blueprintable)
-class PIPPI_API ANpcCharacter : public ACharacter
+class PIPPI_API AKTNpcCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
-	ANpcCharacter();
+	AKTNpcCharacter();
 
 	const ATargetPoint* GetRoomRestDestination() const;
 	void RecordRestArrival();
-	void AddCloneTraits(const TArray<TSubclassOf<UNpcTraitComponent>>& TraitClasses);
-	void ApplyCloneAppearance(const UNpcCloneDefinition& Definition);
+	void AddCloneTraits(const TArray<TSubclassOf<UKTNpcTraitComponent>>& TraitClasses);
+	void ApplyCloneAppearance(const UKTNpcCloneDefinition& Definition);
 
 	/** Fired after a successful move to a roaming point or the assigned room. */
 	UPROPERTY(BlueprintAssignable, Category = "NPC|Rest")

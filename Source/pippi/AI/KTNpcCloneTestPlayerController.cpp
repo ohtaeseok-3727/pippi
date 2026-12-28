@@ -1,12 +1,12 @@
-#include "NpcCloneTestPlayerController.h"
+#include "KTNpcCloneTestPlayerController.h"
 
 #include "Components/InputComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "EngineUtils.h"
 #include "GameFramework/DefaultPawn.h"
 #include "Input/Reply.h"
-#include "NpcCloneDefinition.h"
-#include "NpcCloneStation.h"
+#include "KTNpcCloneDefinition.h"
+#include "KTNpcCloneStation.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -17,19 +17,19 @@
 
 #define LOCTEXT_NAMESPACE "NpcCloneTest"
 
-ANpcCloneTestGameMode::ANpcCloneTestGameMode()
+AKTNpcCloneTestGameMode::AKTNpcCloneTestGameMode()
 {
-	PlayerControllerClass = ANpcCloneTestPlayerController::StaticClass();
+	PlayerControllerClass = AKTNpcCloneTestPlayerController::StaticClass();
 	DefaultPawnClass = ADefaultPawn::StaticClass();
 }
 
-void ANpcCloneTestPlayerController::SetupInputComponent()
+void AKTNpcCloneTestPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
-	InputComponent->BindKey(EKeys::P, IE_Pressed, this, &ANpcCloneTestPlayerController::ToggleCloneMenu);
+	InputComponent->BindKey(EKeys::P, IE_Pressed, this, &AKTNpcCloneTestPlayerController::ToggleCloneMenu);
 }
 
-void ANpcCloneTestPlayerController::ToggleCloneMenu()
+void AKTNpcCloneTestPlayerController::ToggleCloneMenu()
 {
 	if (CloneMenu)
 	{
@@ -43,8 +43,8 @@ void ANpcCloneTestPlayerController::ToggleCloneMenu()
 		return;
 	}
 
-	TActorIterator<ANpcCloneStation> Stations(GetWorld());
-	ANpcCloneStation* Station = Stations ? *Stations : nullptr;
+	TActorIterator<AKTNpcCloneStation> Stations(GetWorld());
+	AKTNpcCloneStation* Station = Stations ? *Stations : nullptr;
 	if (!Station)
 	{
 		return;
@@ -59,7 +59,7 @@ void ANpcCloneTestPlayerController::ToggleCloneMenu()
 	];
 
 	TSharedPtr<SButton> FirstOption;
-	for (UNpcCloneDefinition* Definition : Station->GetCloneOptions())
+	for (UKTNpcCloneDefinition* Definition : Station->GetCloneOptions())
 	{
 		if (!IsValid(Definition))
 		{
@@ -70,8 +70,8 @@ void ANpcCloneTestPlayerController::ToggleCloneMenu()
 			.Text(Definition->DisplayName)
 			.HAlign(HAlign_Center)
 			.ContentPadding(FMargin(14.0f, 10.0f))
-			.OnClicked(FOnClicked::CreateUObject(this, &ANpcCloneTestPlayerController::ChooseClone,
-				TWeakObjectPtr<ANpcCloneStation>(Station), TWeakObjectPtr<UNpcCloneDefinition>(Definition)));
+			.OnClicked(FOnClicked::CreateUObject(this, &AKTNpcCloneTestPlayerController::ChooseClone,
+				TWeakObjectPtr<AKTNpcCloneStation>(Station), TWeakObjectPtr<UKTNpcCloneDefinition>(Definition)));
 		Options->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Button];
 		if (!FirstOption)
 		{
@@ -85,7 +85,7 @@ void ANpcCloneTestPlayerController::ToggleCloneMenu()
 	Options->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[CloneStatus.ToSharedRef()];
 	TSharedRef<SButton> CloseButton = SNew(SButton)
 		.Text(LOCTEXT("Close", "닫기"))
-		.OnClicked(FOnClicked::CreateUObject(this, &ANpcCloneTestPlayerController::CloseCloneMenu));
+		.OnClicked(FOnClicked::CreateUObject(this, &AKTNpcCloneTestPlayerController::CloseCloneMenu));
 	Options->AddSlot().AutoHeight().HAlign(HAlign_Right)[CloseButton];
 
 	SAssignNew(CloneMenu, SOverlay)
@@ -115,8 +115,8 @@ void ANpcCloneTestPlayerController::ToggleCloneMenu()
 	SetInputMode(InputMode);
 }
 
-FReply ANpcCloneTestPlayerController::ChooseClone(
-	TWeakObjectPtr<ANpcCloneStation> Station, TWeakObjectPtr<UNpcCloneDefinition> Definition)
+FReply AKTNpcCloneTestPlayerController::ChooseClone(
+	TWeakObjectPtr<AKTNpcCloneStation> Station, TWeakObjectPtr<UKTNpcCloneDefinition> Definition)
 {
 	if (Station.IsValid() && Definition.IsValid() && Station->TryClone(*Definition.Get()))
 	{
@@ -129,7 +129,7 @@ FReply ANpcCloneTestPlayerController::ChooseClone(
 	return FReply::Handled();
 }
 
-FReply ANpcCloneTestPlayerController::CloseCloneMenu()
+FReply AKTNpcCloneTestPlayerController::CloseCloneMenu()
 {
 	if (CloneMenu)
 	{
@@ -145,7 +145,7 @@ FReply ANpcCloneTestPlayerController::CloseCloneMenu()
 	return FReply::Handled();
 }
 
-void ANpcCloneTestPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+void AKTNpcCloneTestPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	CloseCloneMenu();
 	Super::EndPlay(EndPlayReason);

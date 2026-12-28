@@ -1,38 +1,38 @@
-#include "NpcTraitComponents.h"
+#include "KTNpcTraitComponents.h"
 
 #define LOCTEXT_NAMESPACE "NpcTraits"
 
-UNpcComposureTraitComponent::UNpcComposureTraitComponent()
+UKTNpcComposureTraitComponent::UKTNpcComposureTraitComponent()
 {
 	TraitId = TEXT("Composure");
 	DisplayName = LOCTEXT("Composure", "침착함");
 }
 
-UNpcDexterityTraitComponent::UNpcDexterityTraitComponent()
+UKTNpcDexterityTraitComponent::UKTNpcDexterityTraitComponent()
 {
 	TraitId = TEXT("Dexterity");
 	DisplayName = LOCTEXT("Dexterity", "손재주");
 }
 
-UNpcIntelligenceTraitComponent::UNpcIntelligenceTraitComponent()
+UKTNpcIntelligenceTraitComponent::UKTNpcIntelligenceTraitComponent()
 {
 	TraitId = TEXT("Intelligence");
 	DisplayName = LOCTEXT("Intelligence", "총명함");
 }
 
-UNpcSpatialAwarenessTraitComponent::UNpcSpatialAwarenessTraitComponent()
+UKTNpcSpatialAwarenessTraitComponent::UKTNpcSpatialAwarenessTraitComponent()
 {
 	TraitId = TEXT("SpatialAwareness");
 	DisplayName = LOCTEXT("SpatialAwareness", "공간감각");
 }
 
-UNpcCreativityTraitComponent::UNpcCreativityTraitComponent()
+UKTNpcCreativityTraitComponent::UKTNpcCreativityTraitComponent()
 {
 	TraitId = TEXT("Creativity");
 	DisplayName = LOCTEXT("Creativity", "창의력");
 }
 
-UNpcIntuitionTraitComponent::UNpcIntuitionTraitComponent()
+UKTNpcIntuitionTraitComponent::UKTNpcIntuitionTraitComponent()
 {
 	TraitId = TEXT("Intuition");
 	DisplayName = LOCTEXT("Intuition", "직관력");

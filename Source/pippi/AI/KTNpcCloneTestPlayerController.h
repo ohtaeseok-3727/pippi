@@ -3,16 +3,16 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
-#include "NpcCloneTestPlayerController.generated.h"
+#include "KTNpcCloneTestPlayerController.generated.h"
 
-class ANpcCloneStation;
+class AKTNpcCloneStation;
 class FReply;
 class STextBlock;
 class SWidget;
-class UNpcCloneDefinition;
+class UKTNpcCloneDefinition;
 
 UCLASS()
-class PIPPI_API ANpcCloneTestPlayerController : public APlayerController
+class PIPPI_API AKTNpcCloneTestPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
@@ -22,7 +22,7 @@ protected:
 
 private:
 	void ToggleCloneMenu();
-	FReply ChooseClone(TWeakObjectPtr<ANpcCloneStation> Station, TWeakObjectPtr<UNpcCloneDefinition> Definition);
+	FReply ChooseClone(TWeakObjectPtr<AKTNpcCloneStation> Station, TWeakObjectPtr<UKTNpcCloneDefinition> Definition);
 	FReply CloseCloneMenu();
 
 	TSharedPtr<SWidget> CloneMenu;
@@ -30,10 +30,10 @@ private:
 };
 
 UCLASS()
-class PIPPI_API ANpcCloneTestGameMode : public AGameModeBase
+class PIPPI_API AKTNpcCloneTestGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 
 public:
-	ANpcCloneTestGameMode();
+	AKTNpcCloneTestGameMode();
 };

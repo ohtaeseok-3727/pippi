@@ -1,16 +1,16 @@
-#include "NpcCloneStation.h"
+#include "KTNpcCloneStation.h"
 
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
-#include "NpcCharacter.h"
-#include "NpcCloneDefinition.h"
+#include "KTNpcCharacter.h"
+#include "KTNpcCloneDefinition.h"
 
-ANpcCloneStation::ANpcCloneStation()
+AKTNpcCloneStation::AKTNpcCloneStation()
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("SpawnPoint")));
 }
 
-ANpcCharacter* ANpcCloneStation::TryClone(UNpcCloneDefinition& Definition)
+AKTNpcCharacter* AKTNpcCloneStation::TryClone(UKTNpcCloneDefinition& Definition)
 {
 	if (!HasAuthority() || !CloneOptions.Contains(&Definition) || Definition.JobId.IsNone()
 		|| !Definition.CharacterClass || Definition.CharacterClass->HasAnyClassFlags(CLASS_Abstract))
@@ -19,7 +19,7 @@ ANpcCharacter* ANpcCloneStation::TryClone(UNpcCloneDefinition& Definition)
 	}
 
 	const FTransform SpawnTransform = GetActorTransform();
-	ANpcCharacter* Npc = GetWorld()->SpawnActorDeferred<ANpcCharacter>(
+	AKTNpcCharacter* Npc = GetWorld()->SpawnActorDeferred<AKTNpcCharacter>(
 		Definition.CharacterClass, SpawnTransform, this, nullptr,
 		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding);
 	if (Npc)

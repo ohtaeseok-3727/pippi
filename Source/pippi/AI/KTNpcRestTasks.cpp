@@ -1,4 +1,4 @@
-#include "NpcRestTasks.h"
+#include "KTNpcRestTasks.h"
 
 #include "AIController.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
@@ -6,21 +6,21 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Engine/TargetPoint.h"
 #include "NavigationSystem.h"
-#include "NpcCharacter.h"
+#include "KTNpcCharacter.h"
 
-UBTTask_SelectNpcRestDestination::UBTTask_SelectNpcRestDestination(const FObjectInitializer& ObjectInitializer)
+UKTBTTask_SelectNpcRestDestination::UKTBTTask_SelectNpcRestDestination(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	NodeName = TEXT("Select NPC rest destination");
-	BlackboardKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_SelectNpcRestDestination, BlackboardKey));
+	BlackboardKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UKTBTTask_SelectNpcRestDestination, BlackboardKey));
 }
 
-EBTNodeResult::Type UBTTask_SelectNpcRestDestination::ExecuteTask(
+EBTNodeResult::Type UKTBTTask_SelectNpcRestDestination::ExecuteTask(
 	UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	UBlackboardComponent* Blackboard = OwnerComp.GetBlackboardComponent();
 	AAIController* Controller = OwnerComp.GetAIOwner();
-	const ANpcCharacter* Npc = Controller ? Cast<ANpcCharacter>(Controller->GetPawn()) : nullptr;
+	const AKTNpcCharacter* Npc = Controller ? Cast<AKTNpcCharacter>(Controller->GetPawn()) : nullptr;
 	const FBlackboard::FKey Key = BlackboardKey.GetSelectedKeyID();
 	if (!Blackboard || Key == FBlackboard::InvalidKey)
 	{
@@ -53,15 +53,15 @@ EBTNodeResult::Type UBTTask_SelectNpcRestDestination::ExecuteTask(
 		? EBTNodeResult::Succeeded : EBTNodeResult::Failed;
 }
 
-UBTTask_RecordNpcRestArrival::UBTTask_RecordNpcRestArrival()
+UKTBTTask_RecordNpcRestArrival::UKTBTTask_RecordNpcRestArrival()
 {
 	NodeName = TEXT("Record NPC rest arrival");
 }
 
-EBTNodeResult::Type UBTTask_RecordNpcRestArrival::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
+EBTNodeResult::Type UKTBTTask_RecordNpcRestArrival::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	AAIController* Controller = OwnerComp.GetAIOwner();
-	ANpcCharacter* Npc = Controller ? Cast<ANpcCharacter>(Controller->GetPawn()) : nullptr;
+	AKTNpcCharacter* Npc = Controller ? Cast<AKTNpcCharacter>(Controller->GetPawn()) : nullptr;
 	if (!Npc)
 	{
 		return EBTNodeResult::Failed;
