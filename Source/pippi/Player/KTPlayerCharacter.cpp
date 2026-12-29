@@ -3,19 +3,26 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Engine/LocalPlayer.h"
+#include "KTPlayerController.h"
 #include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
-#include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
-#include "InputMappingContext.h"
-#include "InputModifiers.h"
+#include "UObject/ConstructorHelpers.h"
 
 AKTPlayerCharacter::AKTPlayerCharacter()
 {
+    static ConstructorHelpers::FObjectFinder<UInputAction> MoveAsset(TEXT("/Game/Input/IA_Move"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> RotateAsset(TEXT("/Game/Input/IA_Rotate"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> SprintAsset(TEXT("/Game/Input/IA_Sprint"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> JumpAsset(TEXT("/Game/Input/IA_Jump"));
+    MoveAction = MoveAsset.Object;
+    LookAction = RotateAsset.Object;
+    SprintAction = SprintAsset.Object;
+    JumpAction = JumpAsset.Object;
+
     GetCapsuleComponent()->InitCapsuleSize(36.f, 90.f);
     GetMesh()->SetRelativeLocationAndRotation(FVector(0, 0, -90), FRotator(0, -90, 0));
     bUseControllerRotationYaw = false;
@@ -37,29 +44,11 @@ void AKTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
     UEnhancedInputComponent* Enhanced = CastChecked<UEnhancedInputComponent>(Input);
-    if (!Context)
-    {
-        Context = NewObject<UInputMappingContext>(this);
-        MoveAction = NewObject<UInputAction>(this);
-        MoveAction->ValueType = EInputActionValueType::Axis2D;
-        MoveAction->AccumulationBehavior = EInputActionAccumulationBehavior::Cumulative;
-        LookAction = NewObject<UInputAction>(this);
-        LookAction->ValueType = EInputActionValueType::Axis2D;
-        SprintAction = NewObject<UInputAction>(this);
-        SprintAction->ValueType = EInputActionValueType::Boolean;
+    if (!ensure(MoveAction && LookAction && SprintAction && JumpAction)) return;
 
-        // Keys contribute on X. Swizzle forward/back to Y after applying their sign.
-        for (const FKey& Key : {EKeys::W, EKeys::A, EKeys::S, EKeys::D})
-        {
-            auto& Mapping = Context->MapKey(MoveAction, Key);
-            if (Key == EKeys::S || Key == EKeys::A)
-                Mapping.Modifiers.Add(NewObject<UInputModifierNegate>(Context));
-            if (Key == EKeys::W || Key == EKeys::S)
-                Mapping.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Context));
-        }
-        Context->MapKey(LookAction, EKeys::Mouse2D);
-        Context->MapKey(SprintAction, EKeys::LeftShift);
-    }
+    Enhanced->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
+    Enhanced->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
+    Enhanced->BindAction(JumpAction, ETriggerEvent::Canceled, this, &ACharacter::StopJumping);
     Enhanced->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ThisClass::Move);
     Enhanced->BindAction(LookAction, ETriggerEvent::Triggered, this, &ThisClass::Look);
     Enhanced->BindAction(SprintAction, ETriggerEvent::Triggered, this, &ThisClass::Sprint);
@@ -71,33 +60,6 @@ void AKTPlayerCharacter::PawnClientRestart()
 {
     Super::PawnClientRestart();
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
-    const auto* PC = Cast<APlayerController>(GetController());
-    auto* Subsystem = PC ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()) : nullptr;
-    if (Subsystem && Context)
-    {
-        Subsystem->AddMappingContext(Context, 0);
-        UE_LOG(LogTemp, Display, TEXT("KT: movement inputs ready for %s"), *GetClass()->GetName());
-    }
-}
-
-void AKTPlayerCharacter::RemoveContext()
-{
-    const auto* PC = Cast<APlayerController>(GetController());
-    if (PC && Context)
-        if (auto* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
-            Subsystem->RemoveMappingContext(Context);
-}
-
-void AKTPlayerCharacter::UnPossessed()
-{
-    RemoveContext();
-    Super::UnPossessed();
-}
-
-void AKTPlayerCharacter::EndPlay(const EEndPlayReason::Type Reason)
-{
-    RemoveContext();
-    Super::EndPlay(Reason);
 }
 
 void AKTPlayerCharacter::Move(const FInputActionValue& Value)
@@ -122,6 +84,9 @@ void AKTPlayerCharacter::Sprint(const FInputActionValue& Value)
 
 AKTMovementTestMode::AKTMovementTestMode()
 {
+    static ConstructorHelpers::FClassFinder<AKTPlayerController> ControllerBP(
+        TEXT("/Game/Characters/Player/BP_KTPlayerController"));
+    PlayerControllerClass = ControllerBP.Succeeded() ? ControllerBP.Class.Get() : AKTPlayerController::StaticClass();
     DefaultPawnClass = AKTPlayerCharacter::StaticClass();
 }
 

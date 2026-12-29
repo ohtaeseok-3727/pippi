@@ -5,7 +5,6 @@
 #include "GameFramework/GameModeBase.h"
 #include "KTPlayerCharacter.generated.h"
 
-class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
 
@@ -18,8 +17,6 @@ public:
     AKTPlayerCharacter();
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void PawnClientRestart() override;
-    virtual void UnPossessed() override;
-    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
     UPROPERTY(VisibleAnywhere, Category="Camera")
@@ -28,17 +25,17 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Camera")
     TObjectPtr<class UCameraComponent> Camera;
 
-    UPROPERTY(Transient)
-    TObjectPtr<UInputMappingContext> Context;
-
-    UPROPERTY(Transient)
+    UPROPERTY(EditDefaultsOnly, Category="Input")
     TObjectPtr<UInputAction> MoveAction;
 
-    UPROPERTY(Transient)
+    UPROPERTY(EditDefaultsOnly, Category="Input")
     TObjectPtr<UInputAction> LookAction;
 
-    UPROPERTY(Transient)
+    UPROPERTY(EditDefaultsOnly, Category="Input")
     TObjectPtr<UInputAction> SprintAction;
+
+    UPROPERTY(EditDefaultsOnly, Category="Input")
+    TObjectPtr<UInputAction> JumpAction;
 
     UPROPERTY(EditDefaultsOnly, Category="Movement", meta=(ClampMin="0"))
     float WalkSpeed = 240.f;
@@ -52,7 +49,7 @@ private:
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void Sprint(const FInputActionValue& Value);
-    void RemoveContext();
+
 };
 
 // Only the MetaHuman test level uses the placed character as its visual.
