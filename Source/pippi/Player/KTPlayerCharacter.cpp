@@ -4,11 +4,14 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "KTPlayerController.h"
+#include "KTAnimInstance.h"
+#include "Engine/SkeletalMesh.h"
 #include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GroomComponent.h"
 #include "InputAction.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -38,6 +41,9 @@ AKTPlayerCharacter::AKTPlayerCharacter()
     Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
     Camera->SetupAttachment(Boom, USpringArmComponent::SocketName);
     Camera->bUsePawnControlRotation = false;
+    // Keep the silhouette sharp during fast vertical camera movement.
+    Camera->PostProcessSettings.bOverride_MotionBlurAmount = true;
+    Camera->PostProcessSettings.MotionBlurAmount = 0.f;
 }
 
 void AKTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
@@ -88,6 +94,9 @@ AKTMovementTestMode::AKTMovementTestMode()
         TEXT("/Game/Characters/Player/BP_KTPlayerController"));
     PlayerControllerClass = ControllerBP.Succeeded() ? ControllerBP.Class.Get() : AKTPlayerController::StaticClass();
     DefaultPawnClass = AKTPlayerCharacter::StaticClass();
+    static ConstructorHelpers::FClassFinder<UKTAnimInstance> AnimBP(
+        TEXT("/Game/Animations/Locomotion/ABP_KTPlayer"));
+    BodyAnimClass = AnimBP.Class;
 }
 
 UClass* AKTMovementTestMode::GetDefaultPawnClassForController_Implementation(AController* InController)
@@ -124,6 +133,32 @@ void AKTMovementTestMode::RestartPlayer(AController* NewPlayer)
     Appearance->SetActorEnableCollision(false);
     if (Appearance->AttachToComponent(Player->GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale))
     {
-        UE_LOG(LogTemp, Display, TEXT("KT: attached %s at %s"), *Appearance->GetName(), *Appearance->GetActorLocation().ToString());
+        // Only override scalp hair on this test player, leaving the shared groom asset intact.
+        TInlineComponentArray<UGroomComponent*> Grooms(Appearance);
+        for (UGroomComponent* Hair : Grooms)
+        {
+            if (Hair->GetFName() != TEXT("Hair")) continue;
+
+            auto& Settings = Hair->SimulationSettings;
+            // Seed the override with the active setting so the setter refreshes simulation resources.
+            Settings.SolverSettings.bEnableSimulation = Hair->IsSimulationEnable(0, 0);
+            Settings.bOverrideSettings = true;
+            Hair->SetEnableSimulation(false);
+            break;
+        }
+
+        // Keep the MetaHuman face and clothing animation pipelines intact.
+        TInlineComponentArray<USkeletalMeshComponent*> Components(Appearance);
+        for (USkeletalMeshComponent* Body : Components)
+        {
+            const USkeletalMesh* Mesh = Body->GetSkeletalMeshAsset();
+            if (!Mesh || Mesh->GetFName() != TEXT("SKM_MHC_Pippi_BodyMesh")) continue;
+
+            if (!ensure(BodyAnimClass)) return;
+            Body->SetAnimInstanceClass(BodyAnimClass);
+            UE_LOG(LogTemp, Display, TEXT("KT: %s on %s"), *GetNameSafe(Body->GetAnimInstance()), *Body->GetName());
+            return;
+        }
+        UE_LOG(LogTemp, Warning, TEXT("KT: Pippi body mesh not found"));
     }
 }

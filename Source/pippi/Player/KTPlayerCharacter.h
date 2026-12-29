@@ -65,4 +65,7 @@ public:
 private:
     UPROPERTY(Transient)
     TObjectPtr<AActor> Appearance;
+
+    UPROPERTY(EditDefaultsOnly, Category="Animation")
+    TSubclassOf<class UKTAnimInstance> BodyAnimClass;
 };
