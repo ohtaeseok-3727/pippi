@@ -15,6 +15,16 @@ class PIPPI_API AKTPlayerCharacter : public ACharacter
 
 public:
     AKTPlayerCharacter();
+    void SetIndoorAppearance(AActor* Appearance);
+
+    UFUNCTION(BlueprintCallable, Category="Outfit")
+    void SetSpacesuitEquipped(bool bEquip);
+
+    UFUNCTION(BlueprintCallable, Category="Outfit")
+    void ToggleOutfit();
+
+    UPROPERTY(BlueprintReadOnly, Transient, Category="Outfit")
+    bool bSpacesuitEquipped = false;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void PawnClientRestart() override;
 
@@ -36,6 +46,15 @@ private:
 
     UPROPERTY(EditDefaultsOnly, Category="Input")
     TObjectPtr<UInputAction> JumpAction;
+
+    UPROPERTY(EditDefaultsOnly, Category="Input")
+    TObjectPtr<UInputAction> ToggleOutfitAction;
+
+    UPROPERTY(VisibleAnywhere, Category="Outfit")
+    TObjectPtr<USkeletalMeshComponent> Spacesuit;
+
+    UPROPERTY(Transient)
+    TObjectPtr<AActor> IndoorAppearance;
 
     UPROPERTY(EditDefaultsOnly, Category="Movement", meta=(ClampMin="0"))
     float WalkSpeed = 240.f;

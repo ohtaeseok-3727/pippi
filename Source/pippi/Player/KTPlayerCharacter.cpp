@@ -25,6 +25,18 @@ AKTPlayerCharacter::AKTPlayerCharacter()
     LookAction = RotateAsset.Object;
     SprintAction = SprintAsset.Object;
     JumpAction = JumpAsset.Object;
+    static ConstructorHelpers::FObjectFinder<UInputAction> OutfitAction(TEXT("/Game/Input/IA_ToggleOutfit"));
+    ToggleOutfitAction = OutfitAction.Object;
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> SuitMesh(TEXT("/Game/Characters/Spacesuit/SK_KTAstronaut"));
+    static ConstructorHelpers::FClassFinder<UKTAnimInstance> SuitBP(TEXT("/Game/Characters/Spacesuit/Suit_ABP_KTPlayer"));
+    Spacesuit = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Spacesuit"));
+    Spacesuit->SetupAttachment(GetMesh());
+    Spacesuit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Spacesuit->SetGenerateOverlapEvents(false);
+    Spacesuit->SetSkeletalMesh(SuitMesh.Object);
+    Spacesuit->SetAnimInstanceClass(SuitBP.Class);
+    Spacesuit->SetHiddenInGame(true);
+    Spacesuit->SetVisibility(false);
 
     GetCapsuleComponent()->InitCapsuleSize(36.f, 90.f);
     GetMesh()->SetRelativeLocationAndRotation(FVector(0, 0, -90), FRotator(0, -90, 0));
@@ -52,6 +64,8 @@ void AKTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     UEnhancedInputComponent* Enhanced = CastChecked<UEnhancedInputComponent>(Input);
     if (!ensure(MoveAction && LookAction && SprintAction && JumpAction)) return;
 
+    if (ToggleOutfitAction)
+        Enhanced->BindAction(ToggleOutfitAction, ETriggerEvent::Started, this, &ThisClass::ToggleOutfit);
     Enhanced->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
     Enhanced->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
     Enhanced->BindAction(JumpAction, ETriggerEvent::Canceled, this, &ACharacter::StopJumping);
@@ -60,6 +74,28 @@ void AKTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(SprintAction, ETriggerEvent::Triggered, this, &ThisClass::Sprint);
     Enhanced->BindAction(SprintAction, ETriggerEvent::Completed, this, &ThisClass::Sprint);
     Enhanced->BindAction(SprintAction, ETriggerEvent::Canceled, this, &ThisClass::Sprint);
+}
+
+void AKTPlayerCharacter::SetIndoorAppearance(AActor* Appearance)
+{
+    IndoorAppearance = Appearance;
+    SetSpacesuitEquipped(false);
+}
+
+void AKTPlayerCharacter::ToggleOutfit()
+{
+    SetSpacesuitEquipped(!bSpacesuitEquipped);
+}
+
+void AKTPlayerCharacter::SetSpacesuitEquipped(bool bEquip)
+{
+    if (!IsValid(IndoorAppearance)) return;
+    if (bEquip && (!Spacesuit->GetSkeletalMeshAsset() || !Spacesuit->GetAnimInstance())) return;
+
+    bSpacesuitEquipped = bEquip;
+    IndoorAppearance->SetActorHiddenInGame(bEquip);
+    Spacesuit->SetHiddenInGame(!bEquip);
+    Spacesuit->SetVisibility(bEquip);
 }
 
 void AKTPlayerCharacter::PawnClientRestart()
@@ -133,6 +169,7 @@ void AKTMovementTestMode::RestartPlayer(AController* NewPlayer)
     Appearance->SetActorEnableCollision(false);
     if (Appearance->AttachToComponent(Player->GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale))
     {
+        Player->SetIndoorAppearance(Appearance);
         // Only override scalp hair on this test player, leaving the shared groom asset intact.
         TInlineComponentArray<UGroomComponent*> Grooms(Appearance);
         for (UGroomComponent* Hair : Grooms)
