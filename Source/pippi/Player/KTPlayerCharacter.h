@@ -50,6 +50,12 @@ private:
     UPROPERTY(EditDefaultsOnly, Category="Input")
     TObjectPtr<UInputAction> ToggleOutfitAction;
 
+    UPROPERTY(EditDefaultsOnly, Category="Input")
+    TObjectPtr<UInputAction> InteractAction;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Interaction", meta=(AllowPrivateAccess="true"))
+    TObjectPtr<class UKTInteractionComponent> Interaction;
+
     UPROPERTY(VisibleAnywhere, Category="Outfit")
     TObjectPtr<USkeletalMeshComponent> Spacesuit;
 

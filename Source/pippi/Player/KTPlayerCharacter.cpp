@@ -1,4 +1,6 @@
 #include "KTPlayerCharacter.h"
+#include "../Components/KTInteractionComponent.h"
+#include "../Interaction/KTInteractionTestActor.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -27,6 +29,9 @@ AKTPlayerCharacter::AKTPlayerCharacter()
     JumpAction = JumpAsset.Object;
     static ConstructorHelpers::FObjectFinder<UInputAction> OutfitAction(TEXT("/Game/Input/IA_ToggleOutfit"));
     ToggleOutfitAction = OutfitAction.Object;
+    static ConstructorHelpers::FObjectFinder<UInputAction> InteractAsset(TEXT("/Game/Input/IA_Interact"));
+    InteractAction = InteractAsset.Object;
+    Interaction = CreateDefaultSubobject<UKTInteractionComponent>(TEXT("Interaction"));
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> SuitMesh(TEXT("/Game/Characters/Spacesuit/SK_KTAstronaut"));
     static ConstructorHelpers::FClassFinder<UKTAnimInstance> SuitBP(TEXT("/Game/Characters/Spacesuit/Suit_ABP_KTPlayer"));
     Spacesuit = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Spacesuit"));
@@ -64,6 +69,8 @@ void AKTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     UEnhancedInputComponent* Enhanced = CastChecked<UEnhancedInputComponent>(Input);
     if (!ensure(MoveAction && LookAction && SprintAction && JumpAction)) return;
 
+    if (InteractAction)
+        Enhanced->BindAction(InteractAction, ETriggerEvent::Started, Interaction.Get(), &UKTInteractionComponent::TryInteract);
     if (ToggleOutfitAction)
         Enhanced->BindAction(ToggleOutfitAction, ETriggerEvent::Started, this, &ThisClass::ToggleOutfit);
     Enhanced->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
@@ -148,6 +155,16 @@ void AKTMovementTestMode::RestartPlayer(AController* NewPlayer)
     Super::RestartPlayer(NewPlayer);
     auto* Player = NewPlayer ? Cast<AKTPlayerCharacter>(NewPlayer->GetPawn()) : nullptr;
     if (!Player) return;
+
+    // Test fixture only. Do not modify the level or spawn duplicates on respawn.
+    if (GetWorld()->GetMapName().EndsWith(TEXT("MetahumanTest")) &&
+        !TActorIterator<AKTInteractionTestActor>(GetWorld()))
+    {
+        const FVector Forward = FRotator(0, NewPlayer->GetControlRotation().Yaw, 0).Vector();
+        FVector Location = Player->GetActorLocation() + Forward * 220.f;
+        Location.Z += 50.f - Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        GetWorld()->SpawnActor<AKTInteractionTestActor>(Location, FRotator::ZeroRotator);
+    }
 
     // Reuse the single preview BP. Never edit the generated Blueprint or the map.
     if (!IsValid(Appearance))
